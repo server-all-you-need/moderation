@@ -21,6 +21,5 @@ build/
 config.local.yaml
 config.secrets.yaml
 
-moderation
-kafkatestproducer
+target/
 *.exe

@@ -1,42 +1,58 @@
 # syntax=docker/dockerfile:1.7
+#
+# Build context is the repository root:
+#   docker build -f moderation/Dockerfile -t platform/moderation .
 
 # =================================================================
-# Stage 1: The Builder Stage
+# Stage 1: Builder
 # =================================================================
-FROM golang:1.26-alpine AS builder
+FROM rust:1-bookworm AS builder
 
-ENV GOPROXY=https://mirrors.aliyun.com/goproxy/,direct
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends \
+        ca-certificates \
+        cmake \
+        build-essential \
+        pkg-config \
+        libssl-dev \
+        libsasl2-dev \
+        zlib1g-dev \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /src
+
+COPY control-plane/Cargo.toml control-plane/Cargo.lock ./control-plane/
+COPY control-plane/crates ./control-plane/crates
+COPY moderation/Cargo.toml moderation/Cargo.lock ./moderation/
+COPY moderation/crates ./moderation/crates
+COPY moderation/migrations ./moderation/migrations
+COPY moderation/internal ./moderation/internal
+COPY moderation/config.development.yaml ./moderation/
+
+WORKDIR /src/moderation
+RUN --mount=type=cache,target=/usr/local/cargo/registry \
+    cargo build --release --locked -p moderation
+
+# =================================================================
+# Stage 2: Runtime
+# =================================================================
+FROM debian:bookworm-slim
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends \
+        ca-certificates \
+        libssl3 \
+        libsasl2-2 \
+    && rm -rf /var/lib/apt/lists/* \
+    && useradd --uid 10001 --system --no-create-home moderation
 
 WORKDIR /app
-RUN sed -i 's#dl-cdn.alpinelinux.org#mirrors.aliyun.com#' /etc/apk/repositories && apk add --no-cache git
 
-COPY go.mod go.sum ./
-RUN --mount=type=cache,target=/go/pkg/mod go mod download
+COPY --from=builder /src/moderation/target/release/moderation /usr/local/bin/moderation
+COPY moderation/config.development.yaml /app/config.yaml
 
-COPY . .
-RUN --mount=type=cache,target=/go/pkg/mod \
-  --mount=type=cache,target=/root/.cache/go-build \
-  CGO_ENABLED=0 GOOS=linux go build -ldflags="-w -s" -o /app/moderation .
+USER 10001
+EXPOSE 8080
 
-
-# =================================================================
-# Stage 2: The Final Stage
-# =================================================================
-FROM alpine:3.21
-
-# 安装 ca-certificates 对需要访问外部HTTPS服务的应用（如阿里云）至关重要
-RUN sed -i 's#dl-cdn.alpinelinux.org#mirrors.aliyun.com#' /etc/apk/repositories && apk --no-cache add ca-certificates
-
-WORKDIR /app
-
-COPY --from=builder /app/moderation /app/moderation
-
-# 【关键修正】确保目标目录存在，并将开发配置文件复制并重命名
-RUN mkdir -p /app/config
-COPY internal/config/config.development.yaml /app/config/config.yaml
-
-# 【关键修正】由于没有HTTP服务，移除所有 EXPOSE 和 HEALTHCHECK 指令
-
-# 定义容器的启动命令
-ENTRYPOINT ["/app/moderation"]
-CMD ["--config=/app/config/config.yaml"]
+ENTRYPOINT ["/usr/local/bin/moderation"]
+CMD ["--config=/app/config.yaml"]

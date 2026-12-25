@@ -34,7 +34,7 @@ services:
       # 监听器配置
       # BROKER: 用于 broker 间通信以及 Docker 网络内部的客户端。
       # CONTROLLER: 用于 Raft 协议的 controller 间通信。
-      # EXTERNAL_HOST: 用于 Docker 网络外部的客户端 (例如您的 Go 应用)。
+      # EXTERNAL_HOST: 用于 Docker 网络外部的客户端 (例如您的 Rust 应用)。
       KAFKA_LISTENERS: 'BROKER://0.0.0.0:29092,CONTROLLER://0.0.0.0:19091,EXTERNAL_HOST://0.0.0.0:9092'
       # ADVERTISED_LISTENERS: 其他组件如何连接到此 broker/controller。
       # CONTROLLER 监听器通常不需要对外 advertised，除非有外部 controller。
