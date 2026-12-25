@@ -1,7 +1,7 @@
 use std::collections::HashMap;
 
-use platform_config::moderation::parse_config;
-use platform_config::ModerationConfig;
+use sayn_config::moderation::parse_config;
+use sayn_config::ModerationConfig;
 
 use crate::webhook::SecretResolver;
 
@@ -90,7 +90,7 @@ impl SecretResolver for WebhookSecrets {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use platform_config::moderation::ModerationConfig;
+    use sayn_config::moderation::ModerationConfig;
 
     fn valid_yaml() -> String {
         r#"

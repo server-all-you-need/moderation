@@ -619,7 +619,7 @@ async fn kafka_live_publish_consume_probe_and_lag() {
         eprintln!("skipping live kafka test: MODERATION_TEST_KAFKA_BROKERS is not set");
         return;
     };
-    let mut kafka_cfg = platform_config::ModerationKafkaConfig {
+    let mut kafka_cfg = sayn_config::ModerationKafkaConfig {
         brokers: brokers
             .split(',')
             .map(|broker| broker.trim().to_string())

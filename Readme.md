@@ -73,13 +73,13 @@ HTTP 严格 JSON 规则：未知字段拒绝、多 JSON 值拒绝、单请求体
 
 开发和生产 Gateway 地址分别为：
 
-- `https://moderation.dev.platform.internal`
-- `https://moderation.platform.internal`
+- `https://moderation.dev.sayn.internal`
+- `https://moderation.sayn.internal`
 
 下面以开发地址和占位 token 为例：
 
 ```bash
-BASE_URL=https://moderation.dev.platform.internal
+BASE_URL=https://moderation.dev.sayn.internal
 TOKEN='<caller-bearer-token>'
 ```
 
@@ -293,7 +293,7 @@ Rust workspace 根在 `moderation/`，唯一 crate 为 `crates/moderation`：
 - `cursor`：版本化 keyset/position 游标。
 - `kafka_config` / `kafka_runtime`：rdkafka 配置校验、bootstrap/probe/consume 监督、资源回收、lag 查询。
 - `ready`：`/readyz` 依赖探测（PostgreSQL/Redis 1 秒超时，Kafka 使用后台探测缓存，停止于首个失败依赖，不泄露配置）。
-- `config`：复用 `platform-config` crate 的 `moderation` 配置解析与严格校验（`deny_unknown_fields`、默认值、legacy 字段拒绝）；运行时额外提供 Webhook secret 解析与 Kubernetes Secret JSON（`stringData["config.yaml"]`）兼容读取。
+- `config`：复用 `sayn-config` crate 的 `moderation` 配置解析与严格校验（`deny_unknown_fields`、默认值、legacy 字段拒绝）；运行时额外提供 Webhook secret 解析与 Kubernetes Secret JSON（`stringData["config.yaml"]`）兼容读取。
 - `main`：配置加载（`--config` / `APP_CONFIG_PATH`）、启动依赖、后台循环、优雅关闭。
 
 ### 存储与迁移
@@ -340,7 +340,7 @@ PostgreSQL 使用 `sqlx` 与全新基线迁移 [`migrations/0001_init.sql`](migr
 
 ## 配置与本地运行
 
-配置示例为 [`config.development.yaml`](config.development.yaml)（只包含占位值），形状与 `scripts/platform-runtime-assets.sh` 生成的 `moderation-runtime-config` Secret（`stringData["config.yaml"]`）一致：包含 `server`、`database`、`redis`（含 `username`）、`kafka`（生产启用 `SASL_PLAINTEXT`/`SCRAM-SHA-256` 连接 `kafka:9094`）、`aliyun_audit`、`api_clients`、`admin`、`webhook_secrets`、`log`。旧的 `zapConfig` 字段已被 `log` 取代，配置解析会拒绝未知字段和 legacy `aliyun_audit.text_moderation_service`。
+配置示例为 [`config.development.yaml`](config.development.yaml)（只包含占位值），形状与 `scripts/sayn-runtime-assets.sh` 生成的 `moderation-runtime-config` Secret（`stringData["config.yaml"]`）一致：包含 `server`、`database`、`redis`（含 `username`）、`kafka`（生产启用 `SASL_PLAINTEXT`/`SCRAM-SHA-256` 连接 `kafka:9094`）、`aliyun_audit`、`api_clients`、`admin`、`webhook_secrets`、`log`。旧的 `zapConfig` 字段已被 `log` 取代，配置解析会拒绝未知字段和 legacy `aliyun_audit.text_moderation_service`。
 
 配置路径解析：`APP_CONFIG_PATH` 非空时优先使用，否则使用 `--config <path>`（默认 `config.development.yaml`）。配置文件既可以是原始 `config.yaml`（Kubernetes Secret 的挂载形态），也可以是 Secret JSON 文档（自动读取 `stringData["config.yaml"]`）。
 
@@ -356,10 +356,10 @@ cargo build --release --locked
 cargo run -- --config=config.development.yaml
 ```
 
-容器镜像构建上下文为仓库根（需要同时读取 `control-plane/crates/platform-config`）：
+容器镜像构建上下文为仓库根（需要同时读取 `control-plane/crates/sayn-config`）：
 
 ```bash
-docker build -f moderation/Dockerfile -t platform/moderation .
+docker build -f moderation/Dockerfile -t sayn/moderation .
 ```
 
 ## 测试

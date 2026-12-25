@@ -4,7 +4,7 @@ use async_trait::async_trait;
 use redis::aio::{ConnectionManager, ConnectionManagerConfig};
 use redis::{ConnectionAddr, ConnectionInfo, ProtocolVersion, RedisConnectionInfo};
 
-use platform_config::ModerationRedisConfig;
+use sayn_config::ModerationRedisConfig;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum LimitReason {
@@ -265,7 +265,7 @@ impl Limiter for RedisLimiter {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use platform_config::ModerationRedisConfig;
+    use sayn_config::ModerationRedisConfig;
 
     #[test]
     fn limiter_uses_expected_redis_key_names_and_budgets() {

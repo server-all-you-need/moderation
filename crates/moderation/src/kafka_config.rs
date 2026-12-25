@@ -1,6 +1,6 @@
 use std::fs;
 
-use platform_config::ModerationKafkaConfig;
+use sayn_config::ModerationKafkaConfig;
 use rdkafka::ClientConfig;
 
 pub struct KafkaClientConfigs {
@@ -190,7 +190,7 @@ pub fn build_client_configs(cfg: &ModerationKafkaConfig) -> Result<KafkaClientCo
 #[cfg(test)]
 mod tests {
     use super::*;
-    use platform_config::moderation::ModerationKafkaConfig;
+    use sayn_config::moderation::ModerationKafkaConfig;
 
     fn base_kafka() -> ModerationKafkaConfig {
         let mut cfg = ModerationKafkaConfig {

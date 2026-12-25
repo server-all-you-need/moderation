@@ -15,7 +15,7 @@ chrono = { version = "0.4", features = ["serde"] }
 futures-util = "0.3"
 hex = "0.4"
 hmac = "0.12"
-platform-config = { path = "../control-plane/crates/platform-config" }
+sayn-config = { path = "../control-plane/crates/sayn-config" }
 rdkafka = { version = "0.38", default-features = false, features = ["cmake-build", "libz", "tokio", "ssl", "sasl"] }
 redis = { version = "0.27", features = ["tokio-comp", "connection-manager"] }
 reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }

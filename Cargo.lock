@@ -1077,10 +1077,10 @@ dependencies = [
  "futures-util",
  "hex",
  "hmac",
- "platform-config",
  "rdkafka",
  "redis",
  "reqwest",
+ "sayn-config",
  "serde",
  "serde_json",
  "sha1",
@@ -1291,16 +1291,6 @@ name = "plain"
 version = "0.2.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "b4596b6d070b27117e987119b4dac604f3c58cfb0b191112e24771b2faeac1a6"
-
-[[package]]
-name = "platform-config"
-version = "0.1.0"
-dependencies = [
- "serde",
- "serde_json",
- "serde_yaml",
- "thiserror",
-]
 
 [[package]]
 name = "potential_utf"
@@ -1694,6 +1684,16 @@ dependencies = [
  "duct",
  "libc",
  "pkg-config",
+]
+
+[[package]]
+name = "sayn-config"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "serde_yaml",
+ "thiserror",
 ]
 
 [[package]]

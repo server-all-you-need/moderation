@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1.7
 #
 # Build context is the repository root:
-#   docker build -f moderation/Dockerfile -t platform/moderation .
+#   docker build -f moderation/Dockerfile -t sayn/moderation .
 
 # =================================================================
 # Stage 1: Builder

@@ -16,7 +16,7 @@ use moderation::webhook::{ReqwestWebhookClient, WebhookDispatcher};
 use moderation::worker::{
     publish_dlq_outbox, publish_task_outbox, Worker, KAFKA_NOT_READY, TOPIC_MODERATION_TASKS_V1,
 };
-use platform_config::ModerationConfig;
+use sayn_config::ModerationConfig;
 use sqlx::postgres::PgPoolOptions;
 use tokio::sync::watch;
 use tracing_subscriber::EnvFilter;
