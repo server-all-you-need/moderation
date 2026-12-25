@@ -87,7 +87,7 @@ func run(ctx context.Context, cfg config.AppConfig, logger *core.ZapLogger) erro
 		return err
 	}
 
-	redisClient := redis.NewClient(&redis.Options{Addr: cfg.Redis.Addr, Password: cfg.Redis.Password, DB: cfg.Redis.DB})
+	redisClient := redis.NewClient(&redis.Options{Addr: cfg.Redis.Addr, Username: cfg.Redis.Username, Password: cfg.Redis.Password, DB: cfg.Redis.DB})
 	defer redisClient.Close()
 	if err := redisClient.Ping(ctx).Err(); err != nil {
 		return err
